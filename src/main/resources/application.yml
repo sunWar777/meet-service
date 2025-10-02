@@ -1,0 +1,56 @@
+quarkus:
+  http:
+    port: 8091
+
+  # Dev Services (общие)
+  devservices:
+    enabled: true
+    shared: true
+    service-name: events-dev
+
+  datasource:
+    db-kind: postgresql
+    username: quarkus
+    password: quarkus
+    # В dev Dev Services сам поднимет Postgres и сконфигурит и reactive, и JDBC
+    devservices:
+      enabled: true
+      image-name: postgres:16-alpine
+      port: 5433         # можно убрать; если оставляешь — закрепит локальный порт
+      reuse: false
+      db-name: quarkus
+    # НЕ указывай здесь reactive: true/jdbc: true — это невалидные ключи
+    # Если хочешь руками URL — можно, но не надо при Dev Services
+    # reactive:
+    #   url: postgresql://localhost:5432/quarkus
+
+  flyway:
+    migrate-at-start: true
+    locations: db/migration
+    # если используешь нестандартную схему, раскомментируй:
+    # schemas: public
+
+  redis:
+    devservices:
+      enabled: true
+      # port: 6379   # при необходимости зафиксировать порт
+
+  # Keycloak Dev Services для OIDC (по желанию)
+  oidc:
+    devservices:
+      enabled: true
+      # realm-name/client-id задаются через devservices.* у keycloak, но по умолчанию Quarkus сам поднимет тестовую конфигурацию
+
+  swagger-ui:
+    always-include: true
+    path: /q/swagger-ui
+
+  micrometer:
+    enabled: true
+    registry:
+      prometheus:
+        enabled: true
+
+  # Если временно мешает валидация схемы ORM:
+  # hibernate-orm:
+  #   validate-in-dev-mode: false
