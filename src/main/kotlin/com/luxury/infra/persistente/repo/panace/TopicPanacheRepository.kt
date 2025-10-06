@@ -1,9 +1,0 @@
-package com.luxury.infra.persistente.repo.panace
-
-import com.luxury.infra.persistente.entity.TopicEntity
-import io.quarkus.hibernate.reactive.panache.PanacheRepositoryBase
-import jakarta.enterprise.context.ApplicationScoped
-import java.util.*
-
-@ApplicationScoped
-class TopicPanacheRepository : PanacheRepositoryBase<TopicEntity, UUID>

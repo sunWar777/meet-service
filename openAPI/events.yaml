@@ -1,0 +1,139 @@
+openapi: 3.0.3
+info:
+  title: Admin Events API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /admin/events:
+    post:
+      tags: [Events]
+      summary: Create event (ADMIN)
+      operationId: createEvent
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEventRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '400': { description: Bad Request }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+  /admin/events/{id}:
+    delete:
+      tags: [Events]
+      summary: Delete event (ADMIN)
+      operationId: deleteEvent
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204': { description: No Content }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+        '404': { description: Not Found }
+    get:
+      tags: [Events]
+      summary: Get event by id (ADMIN)
+      operationId: getEventById
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+        '404': { description: Not Found }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    PublicationStatus:
+      type: string
+      enum: [ DRAFT, REVIEW, PUBLISHED, ARCHIVED ]
+    CreateEventRequest:
+      type: object
+      required: [ slug, title, startAt, timeZone, durationMinutes, city, country ]
+      properties:
+        slug: { type: string }
+        title:
+          type: object
+          additionalProperties:
+            type: string
+            description: localized title by locale (e.g. ru-RU, en)
+        description:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+        category: { type: string, nullable: true }
+        dressCode: { type: string, nullable: true }
+        startAt: { type: string, format: date-time }
+        timeZone: { type: string }
+        durationMinutes: { type: integer, minimum: 1 }
+        venueAddress: { type: string, nullable: true }
+        city: { type: string }
+        country: { type: string }
+        mapsUrl: { type: string, format: uri, nullable: true }
+        instagramUrl: { type: string, format: uri, nullable: true }
+        contactsPhone: { type: string, nullable: true }
+        contactsEmail: { type: string, format: email, nullable: true }
+    EventResponse:
+      type: object
+      required: [ id, slug, title, startAt, timeZone, durationMinutes, city, country, status, createdAt, updatedAt ]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        description:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+        category: { type: string, nullable: true }
+        dressCode: { type: string, nullable: true }
+        startAt: { type: string, format: date-time }
+        timeZone: { type: string }
+        durationMinutes: { type: integer }
+        venueAddress: { type: string, nullable: true }
+        city: { type: string }
+        country: { type: string }
+        mapsUrl: { type: string, format: uri, nullable: true }
+        instagramUrl: { type: string, format: uri, nullable: true }
+        contactsPhone: { type: string, nullable: true }
+        contactsEmail: { type: string, format: email, nullable: true }
+        status: { $ref: '#/components/schemas/PublicationStatus' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }

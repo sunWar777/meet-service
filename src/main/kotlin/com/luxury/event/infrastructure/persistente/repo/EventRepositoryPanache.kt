@@ -6,4 +6,4 @@ import jakarta.enterprise.context.ApplicationScoped
 import java.util.UUID
 
 @ApplicationScoped
-class EventRepository : PanacheRepositoryBase<EventEntity, UUID>
+class EventRepositoryPanache :  PanacheRepositoryBase<EventEntity, UUID>

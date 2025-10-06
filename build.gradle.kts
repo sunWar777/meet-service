@@ -1,7 +1,14 @@
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+import org.jetbrains.kotlin.gradle.internal.KaptGenerateStubsTask
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+
+
 plugins {
     kotlin("jvm") version "2.2.10"
     kotlin("plugin.allopen") version "2.2.10"
-    kotlin("kapt") version "1.9.10"
+    kotlin("kapt") version "2.2.10"
+    id("org.openapi.generator") version "7.7.0"
     id("io.quarkus")
 }
 
@@ -56,6 +63,8 @@ dependencies {
     implementation("io.quarkus:quarkus-redis-client")
     implementation("io.quarkus:quarkus-arc")
 
+    implementation("org.openapitools:jackson-databind-nullable:0.2.7")
+
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     kapt("org.mapstruct:mapstruct-processor:1.5.5.Final")
@@ -87,4 +96,54 @@ kotlin {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
         javaParameters = true
     }
+}
+
+val openApiOutput = layout.buildDirectory.dir("generated/sources/openapi")
+val openApiJava = openApiOutput.map { it.dir("src/gen/java") }
+//val openApiKotlin = openApiOutput.map { it.dir("src/gen/kotlin") }
+
+
+tasks.register("printOpenApiPaths") {
+    doLast {
+        logger.lifecycle("openApiOutput = ${openApiOutput.get().asFile}")
+        logger.lifecycle("openApiJava   = ${openApiJava.get().asFile}")
+        //logger.lifecycle("openApiKotlin   = ${openApiKotlin.get().asFile}")
+    }
+}
+
+tasks.named<GenerateTask>("openApiGenerate") {
+    generatorName.set("jaxrs-spec")
+    inputSpec.set(layout.projectDirectory.file("openAPI/events.yaml").asFile.absolutePath)
+    outputDir.set(openApiOutput.get().asFile.absolutePath)
+
+    apiPackage.set("com.luxury.api")
+    modelPackage.set("com.luxury.api.model")
+    invokerPackage.set("com.luxury.api.invoker")
+
+    additionalProperties.set(
+        mapOf(
+            "interfaceOnly" to true,
+            "useTags" to true,
+            "dateLibrary" to "java8",
+            "useJakartaEe" to true,
+            "useSwaggerAnnotations" to false
+        )
+    )
+}
+
+sourceSets {
+    val main by getting {
+        java.srcDir(files(openApiJava).builtBy(tasks.named("openApiGenerate")))
+        //java.srcDir(files(openApiKotlin).builtBy(tasks.named("openApiGenerate")))
+    }
+}
+
+// wiring
+val openApi = tasks.named("openApiGenerate")
+tasks.withType<KotlinCompile>().configureEach { dependsOn(openApi) }
+tasks.matching { it.name.startsWith("kapt") }.configureEach {
+    dependsOn(openApi)
+    inputs.dir(openApiJava)
+   // inputs.dir(openApiKotlin)
+    mustRunAfter(openApi)
 }
