@@ -2,11 +2,16 @@ package com.luxury.event.infrastructure.persistente.repo
 
 import com.luxury.event.domain.model.Event
 import com.luxury.event.domain.port.EventRepository
+import com.luxury.event.infrastructure.persistente.mapper.EventMapper
 import jakarta.enterprise.context.ApplicationScoped
 import java.util.UUID
 
 @ApplicationScoped
-class EventRepositoryImpl : EventRepository {
+class EventRepositoryImpl(
+    private val repository: EventRepositoryPanache,
+    private val mapper: EventMapper
+) : EventRepository {
+
     override fun findById(id: UUID): Event {
         TODO("Not yet implemented")
     }

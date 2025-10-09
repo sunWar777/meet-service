@@ -1,4 +1,4 @@
-package com.luxury.event.application.command
+package com.luxury.event.application.command.model
 
 import com.luxury.common.command.Command
 import com.luxury.domain.model.Visibility
