@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS events (
     date_end           TIMESTAMPTZ NOT NULL,
     timezone           TEXT,
 
-    country_code       CHAR(2)     NOT NULL,
+    country_code       CHAR(5)     NOT NULL,
     city_code          VARCHAR(32) NOT NULL,
     language_code      VARCHAR(5)  NOT NULL,
 
